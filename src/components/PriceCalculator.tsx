@@ -20,7 +20,7 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { CalculatorState, CityRate, CalculationResult } from "../types";
-import { CITY_RATES, REGIONAL_FALLBACKS, calculatePricing, formatCurrency, formatWeight, getWhatsAppLink } from "../utils";
+import { CITY_RATES, REGIONAL_FALLBACKS, calculateJastipRate, calculatePricing, formatCurrency, formatWeight, getWhatsAppLink } from "../utils";
 import { useCurrency } from "./CurrencyContext";
 
 interface PriceCalculatorProps {
@@ -31,6 +31,7 @@ const REGION_OPTIONS = Object.keys(REGIONAL_FALLBACKS) as string[];
 
 export default function PriceCalculator({ setView }: PriceCalculatorProps) {
   const { exchangeRate, isLoading: isExchangeLoading, isLive: isExchangeLive, lastUpdated: exchangeLastUpdated, refreshRate } = useCurrency();
+  const jastipRate = calculateJastipRate(exchangeRate);
   const [step, setStep] = useState<number>(1);
   const [formData, setFormData] = useState<CalculatorState>({
     itemName: "",
@@ -309,15 +310,15 @@ export default function PriceCalculator({ setView }: PriceCalculatorProps) {
                           <Info className="w-4 h-4 text-blue-500 mt-0.5 shrink-0" />
                           <div className="text-xs text-slate-600 flex-grow">
                             <div className="flex items-center gap-1.5 flex-wrap">
-                              <span>Kurs referensi:</span>
-                              <strong className="text-[#003b73] font-mono">1 AUD = {formatCurrency(exchangeRate)}</strong>
+                              <span>Kurs JasTip OzDeal:</span>
+                              <strong className="text-[#003b73] font-mono">1 AUD = {formatCurrency(jastipRate)}</strong>
                               {isExchangeLoading ? (
                                 <span className="inline-flex items-center text-[10px] text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded-full border border-amber-100 font-medium">
                                   <RefreshCw className="w-2.5 h-2.5 animate-spin mr-1" /> Mengambil...
                                 </span>
                               ) : isExchangeLive ? (
                                 <span className="inline-flex items-center text-[10px] text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded-full border border-emerald-100 font-medium">
-                                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1 animate-pulse" /> Live Google API
+                                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1 animate-pulse" /> Live
                                 </span>
                               ) : (
                                 <span className="inline-flex items-center text-[10px] text-slate-500 bg-slate-50 px-1.5 py-0.5 rounded-full border border-slate-200 font-medium">
@@ -333,7 +334,7 @@ export default function PriceCalculator({ setView }: PriceCalculatorProps) {
                             )}
 
                             <div className="mt-2 pt-2 border-t border-blue-100/50">
-                              Nilai dalam Rupiah: <strong className="text-[#003b73] text-sm font-bold">{formatCurrency(formData.priceAud * exchangeRate)}</strong>
+                              Nilai dalam Rupiah: <strong className="text-[#003b73] text-sm font-bold">{formatCurrency(formData.priceAud * jastipRate)}</strong>
                             </div>
                           </div>
                           

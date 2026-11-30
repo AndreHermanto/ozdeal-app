@@ -1,44 +1,44 @@
 import { CityRate, CalculatorState, CalculationResult } from "./types";
 
 export const CITY_RATES: CityRate[] = [
-  { name: "Jabodetabek (Jakarta, Bogor, Depok, Tangerang, Bekasi)", rate: 260000, region: "Jawa" },
-  { name: "Bandung", rate: 270000, region: "Jawa" },
-  { name: "Cilegon", rate: 270000, region: "Jawa" },
-  { name: "Karawang", rate: 270000, region: "Jawa" },
-  { name: "Serang", rate: 270000, region: "Jawa" },
-  { name: "Semarang", rate: 275000, region: "Jawa" },
-  { name: "Surabaya", rate: 275000, region: "Jawa" },
-  { name: "Surakarta (Solo)", rate: 275000, region: "Jawa" },
-  { name: "Tegal", rate: 275000, region: "Jawa" },
-  { name: "Yogyakarta", rate: 275000, region: "Jawa" },
-  { name: "Magelang", rate: 280000, region: "Jawa" },
-  { name: "Malang", rate: 280000, region: "Jawa" },
-  { name: "Denpasar", rate: 290000, region: "Bali" },
-  { name: "Palembang", rate: 280000, region: "Sumatra" },
-  { name: "Jambi", rate: 285000, region: "Sumatra" },
-  { name: "Medan", rate: 290000, region: "Sumatra" },
-  { name: "Padang", rate: 290000, region: "Sumatra" },
-  { name: "Pekanbaru", rate: 290000, region: "Sumatra" },
-  { name: "Pontianak", rate: 290000, region: "Kalimantan" },
-  { name: "Singkawang", rate: 300000, region: "Kalimantan" },
-  { name: "Makassar", rate: 300000, region: "Sulawesi" },
-  { name: "Manado", rate: 320000, region: "Sulawesi" },
-  { name: "Tomohon", rate: 320000, region: "Sulawesi" },
-  { name: "Gorontalo", rate: 330000, region: "Sulawesi" },
-  { name: "Mataram", rate: 295000, region: "Nusa Tenggara" },
-  { name: "Lombok", rate: 310000, region: "Nusa Tenggara" },
-  { name: "Ambon", rate: 335000, region: "Maluku & Papua" },
-  { name: "Jayapura", rate: 370000, region: "Maluku & Papua" },
+  { name: "Jabodetabek (Jakarta, Bogor, Depok, Tangerang, Bekasi)", rate: 230000, region: "Jawa" },
+  { name: "Bandung", rate: 240000, region: "Jawa" },
+  { name: "Cilegon", rate: 240000, region: "Jawa" },
+  { name: "Karawang", rate: 240000, region: "Jawa" },
+  { name: "Serang", rate: 240000, region: "Jawa" },
+  { name: "Semarang", rate: 245000, region: "Jawa" },
+  { name: "Surabaya", rate: 245000, region: "Jawa" },
+  { name: "Surakarta (Solo)", rate: 245000, region: "Jawa" },
+  { name: "Tegal", rate: 245000, region: "Jawa" },
+  { name: "Yogyakarta", rate: 245000, region: "Jawa" },
+  { name: "Magelang", rate: 250000, region: "Jawa" },
+  { name: "Malang", rate: 250000, region: "Jawa" },
+  { name: "Denpasar", rate: 260000, region: "Bali" },
+  { name: "Palembang", rate: 250000, region: "Sumatra" },
+  { name: "Jambi", rate: 255000, region: "Sumatra" },
+  { name: "Medan", rate: 260000, region: "Sumatra" },
+  { name: "Padang", rate: 260000, region: "Sumatra" },
+  { name: "Pekanbaru", rate: 260000, region: "Sumatra" },
+  { name: "Pontianak", rate: 260000, region: "Kalimantan" },
+  { name: "Singkawang", rate: 270000, region: "Kalimantan" },
+  { name: "Makassar", rate: 270000, region: "Sulawesi" },
+  { name: "Manado", rate: 290000, region: "Sulawesi" },
+  { name: "Tomohon", rate: 290000, region: "Sulawesi" },
+  { name: "Gorontalo", rate: 300000, region: "Sulawesi" },
+  { name: "Mataram", rate: 265000, region: "Nusa Tenggara" },
+  { name: "Lombok", rate: 280000, region: "Nusa Tenggara" },
+  { name: "Ambon", rate: 305000, region: "Maluku & Papua" },
+  { name: "Jayapura", rate: 340000, region: "Maluku & Papua" },
 ];
 
 export const REGIONAL_FALLBACKS: { [key: string]: number } = {
-  "Jawa": 280000,
-  "Sumatra": 295000,
-  "Bali": 295000,
-  "Kalimantan": 310000,
-  "Sulawesi": 325000,
-  "Nusa Tenggara": 315000,
-  "Maluku & Papua": 380000,
+  "Jawa": 250000,
+  "Sumatra": 265000,
+  "Bali": 265000,
+  "Kalimantan": 280000,
+  "Sulawesi": 295000,
+  "Nusa Tenggara": 285000,
+  "Maluku & Papua": 350000,
 };
 
 export const KURS_AUD_IDR = 12600;
@@ -70,29 +70,30 @@ export function calculatePricing(state: CalculatorState, customExchangeRate?: nu
   const chargeableWeight = roundWeight(rawChargeableWeight);
 
   // Resolve rate per KG
-  let ratePerKg = 280000; // default/fallback
+  let ratePerKg = 250000; // default/fallback
   
   const matchedCity = CITY_RATES.find(c => c.name === destinationCity);
   if (matchedCity) {
     ratePerKg = matchedCity.rate;
   } else if (destinationCity === "Lainnya" && customCity) {
-    ratePerKg = REGIONAL_FALLBACKS[customCity] || 280000;
+    ratePerKg = REGIONAL_FALLBACKS[customCity] || 250000;
   }
 
   // Base shipping cost
   const shippingCost = chargeableWeight * ratePerKg;
 
-  // Resolve current conversion rate
-  const rate = customExchangeRate !== undefined ? customExchangeRate : KURS_AUD_IDR;
+  // Resolve current conversion rate (Kurs Jastip OzDeal: AUD->IDR * 1.05 rounded up to 50/100)
+  const baseRate = customExchangeRate !== undefined ? customExchangeRate : KURS_AUD_IDR;
+  const jastipRate = calculateJastipRate(baseRate);
 
   // Additional fees
   let additionalFee = 0;
-  const itemCostIdr = priceAud * rate;
+  const itemCostIdr = priceAud * jastipRate;
 
   if (purchaseMethod === "self") {
     additionalFee = 100000; // Handling Fee
   } else if (purchaseMethod === "assisted") {
-    additionalFee = itemCostIdr * 1.05; // Ongkos Barang = Nilai Barang + Jasa Titip Beli (5% hidden)
+    additionalFee = itemCostIdr; // Ongkos Barang = Nilai Barang dengan Kurs Jastip OzDeal
   }
 
   const totalCostIdr = shippingCost + additionalFee;
@@ -106,8 +107,13 @@ export function calculatePricing(state: CalculatorState, customExchangeRate?: nu
     totalCostIdr,
     ratePerKg,
     itemCostIdr,
-    conversionRate: rate,
+    conversionRate: jastipRate,
   };
+}
+
+export function calculateJastipRate(exchangeRate: number): number {
+  const rawRate = Math.round(exchangeRate * 1.05 * 100) / 100;
+  return Math.ceil(rawRate / 50) * 50;
 }
 
 export function formatCurrency(value: number): string {

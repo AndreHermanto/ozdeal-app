@@ -75,18 +75,34 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
       console.error("Backup exchange rate API failed as well", e);
     }
 
-    // Fallback if both fail
+    // Attempt 3: jsdelivr fawazahmed0 currency-api
+    try {
+      const response = await fetch("https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/aud.json");
+      if (!response.ok) throw new Error("Tertiary API failed");
+      const data = await response.json();
+      if (data.aud && typeof data.aud.idr === "number") {
+        const rate = Math.round(data.aud.idr * 100) / 100;
+        setExchangeRate(rate);
+        setIsLive(true);
+        const nowStr = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+        setLastUpdated(nowStr);
+        sessionStorage.setItem("ozdeal_aud_idr_rate", rate.toString());
+        sessionStorage.setItem("ozdeal_aud_idr_is_live", "true");
+        sessionStorage.setItem("ozdeal_aud_idr_last_updated", nowStr);
+        setIsLoading(false);
+        return;
+      }
+    } catch (e) {
+      console.error("Tertiary exchange rate API failed as well", e);
+    }
+
+    // Fallback if all fail
     setIsLive(false);
     setIsLoading(false);
   }, []);
 
   useEffect(() => {
-    const cached = sessionStorage.getItem("ozdeal_aud_idr_rate");
-    if (cached) {
-      setIsLoading(false);
-    } else {
-      fetchRate();
-    }
+    fetchRate();
   }, [fetchRate]);
 
   return (

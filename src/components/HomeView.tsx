@@ -12,10 +12,12 @@ import {
   Sparkles,
   HelpCircle,
   Search,
-  MapPin
+  MapPin,
+  RefreshCw
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
-import { CITY_RATES, formatCurrency } from "../utils";
+import { CITY_RATES, calculateJastipRate, formatCurrency } from "../utils";
+import { useCurrency } from "./CurrencyContext";
 // @ts-ignore
 import sydneyToMonasBg from "../assets/images/banner-sydney-jakarta.jpg";
 
@@ -69,6 +71,8 @@ const FAQ_DATA: FaqItem[] = [
 ];
 
 export default function HomeView({ setView, faqRef }: HomeViewProps) {
+  const { exchangeRate, isLoading: isExchangeLoading, refreshRate } = useCurrency();
+  const jastipRate = calculateJastipRate(exchangeRate);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
   const [citySearch, setCitySearch] = useState("");
   const [selectedTab, setSelectedTab] = useState("All");
@@ -125,14 +129,34 @@ export default function HomeView({ setView, faqRef }: HomeViewProps) {
           </p>
 
           {/* Starting Price Highlight Badge */}
-          <div className="bg-blue-50/80 border border-blue-100 rounded-2xl p-4 max-w-xl mx-auto flex items-center justify-center gap-3 shadow-sm">
-            <span className="flex h-3 w-3 relative shrink-0">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-3 w-3 bg-blue-500"></span>
-            </span>
-            <p className="text-sm sm:text-base text-slate-700 font-medium">
-              Harga mulai dari <strong className="text-[#003b73] text-lg sm:text-xl font-bold">Rp 260.000 / Kg</strong> untuk jastip atau kirim dari Australia ke Indonesia!
-            </p>
+          <div className="bg-blue-50/80 border border-blue-100 rounded-2xl p-4 max-w-xl mx-auto flex flex-col items-center justify-center gap-3 shadow-sm">
+            <div className="flex items-center justify-center gap-3">
+              <span className="flex h-3 w-3 relative shrink-0">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-3 w-3 bg-blue-500"></span>
+              </span>
+              <p className="text-sm sm:text-base text-slate-700 font-medium">
+                Harga mulai dari <strong className="text-[#003b73] text-lg sm:text-xl font-bold">Rp 230.000 / Kg</strong> untuk jastip atau kirim dari Australia ke Indonesia!
+              </p>
+            </div>
+
+            <div className="w-full pt-3 border-t border-blue-200/60 flex items-center justify-center gap-2 flex-wrap">
+              <p className="text-sm sm:text-base text-slate-700 font-medium">
+                Kurs JasTip OzDeal saat ini{" "}
+                <strong className="text-[#003b73] text-base sm:text-lg font-bold font-mono">
+                  {isExchangeLoading ? "Memuat..." : formatCurrency(jastipRate)}
+                </strong>
+              </p>
+              <button
+                type="button"
+                onClick={() => refreshRate()}
+                disabled={isExchangeLoading}
+                title="Perbarui Kurs"
+                className="p-1 text-blue-600 hover:text-blue-800 hover:bg-blue-100/60 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${isExchangeLoading ? "animate-spin" : ""}`} />
+              </button>
+            </div>
           </div>
 
           {/* Interactive CTA Buttons with Bounce effect */}
@@ -464,7 +488,7 @@ export default function HomeView({ setView, faqRef }: HomeViewProps) {
           {/* Regional Fallbacks info note */}
           <div className="max-w-2xl mx-auto mt-4 px-2">
             <p className="text-[11px] text-slate-400 leading-relaxed">
-              * Untuk kota tujuan lainnya yang tidak tercantum di atas, tarif disesuaikan berdasarkan tarif wilayah regional (Regional Fallback) berkisar dari <strong className="text-slate-600">Rp 280.000 / Kg</strong> hingga <strong className="text-slate-600">Rp 380.000 / Kg</strong>. Silakan hubungi admin OzDeal untuk konfirmasi tarif tepat lokasi Anda.
+              * Untuk kota tujuan lainnya yang tidak tercantum di atas, tarif disesuaikan berdasarkan tarif wilayah regional (Regional Fallback) berkisar dari <strong className="text-slate-600">Rp 250.000 / Kg</strong> hingga <strong className="text-slate-600">Rp 350.000 / Kg</strong>. Silakan hubungi admin OzDeal untuk konfirmasi tarif tepat lokasi Anda.
             </p>
           </div>
         </div>
