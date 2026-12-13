@@ -82,7 +82,7 @@ export function calculatePricing(state: CalculatorState, customExchangeRate?: nu
   // Base shipping cost
   const shippingCost = chargeableWeight * ratePerKg;
 
-  // Resolve current conversion rate (Kurs Jastip OzDeal: AUD->IDR * 1.05 rounded up to 50/100)
+  // Resolve current conversion rate (Kurs Jastip OzDeal: AUD->IDR * 1.06 rounded down to nearest 50)
   const baseRate = customExchangeRate !== undefined ? customExchangeRate : KURS_AUD_IDR;
   const jastipRate = calculateJastipRate(baseRate);
 
@@ -112,8 +112,8 @@ export function calculatePricing(state: CalculatorState, customExchangeRate?: nu
 }
 
 export function calculateJastipRate(exchangeRate: number): number {
-  const rawRate = Math.round(exchangeRate * 1.05 * 100) / 100;
-  return Math.ceil(rawRate / 50) * 50;
+  const rawRate = Math.round(exchangeRate * 1.06 * 100) / 100;
+  return Math.floor(rawRate / 50) * 50;
 }
 
 export function formatCurrency(value: number): string {
