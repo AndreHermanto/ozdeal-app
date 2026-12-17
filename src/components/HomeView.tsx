@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import { Link, useLocation } from "react-router";
+import React, { useLayoutEffect, useState } from "react";
 import { 
   Calculator, 
   MessageSquare, 
@@ -20,11 +21,6 @@ import { CITY_RATES, calculateJastipRate, formatCurrency } from "../utils";
 import { useCurrency } from "./CurrencyContext";
 // @ts-ignore
 import sydneyToMonasBg from "../assets/images/banner-sydney-jakarta.jpg";
-
-interface HomeViewProps {
-  setView: (view: "home" | "calculator") => void;
-  faqRef: React.RefObject<HTMLDivElement | null>;
-}
 
 interface FaqItem {
   question: string;
@@ -70,7 +66,17 @@ const FAQ_DATA: FaqItem[] = [
   }
 ];
 
-export default function HomeView({ setView, faqRef }: HomeViewProps) {
+export default function HomeView() {
+  const location = useLocation();
+
+  useLayoutEffect(() => {
+    if (location.hash === "#faq-section") {
+      document.getElementById("faq-section")?.scrollIntoView({ behavior: "smooth" });
+    } else {
+      window.scrollTo(0, 0);
+    }
+  }, [location]);
+
   const { exchangeRate, isLoading: isExchangeLoading, refreshRate } = useCurrency();
   const jastipRate = calculateJastipRate(exchangeRate);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
@@ -161,14 +167,14 @@ export default function HomeView({ setView, faqRef }: HomeViewProps) {
 
           {/* Interactive CTA Buttons with Bounce effect */}
           <div className="pt-6 flex flex-col sm:flex-row items-center justify-center gap-4">
-            <button
-              onClick={() => setView("calculator")}
+            <Link
+              to="/quotation"
               className="w-full sm:w-auto px-8 py-4 bg-[#003b73] text-white rounded-2xl font-bold shadow-lg shadow-[#003b73]/20 flex items-center justify-center gap-2 cursor-pointer transition-all duration-500 ease-[cubic-bezier(0.25,0.8,0.25,1)] hover:scale-105 active:scale-95 hover:shadow-xl hover:shadow-[#003b73]/30"
               id="btn-calc-cta"
             >
               <Calculator className="w-5 h-5" />
               <span>Hitung Estimasi Harga</span>
-            </button>
+            </Link>
 
             <button
               onClick={handleWhatsAppContact}
@@ -308,7 +314,6 @@ export default function HomeView({ setView, faqRef }: HomeViewProps) {
 
       {/* 4. FAQ Section */}
       <section 
-        ref={faqRef}
         id="faq-section"
         className="w-full bg-white/70 py-20 border-t border-blue-100/80 scroll-mt-20"
       >
@@ -509,12 +514,12 @@ export default function HomeView({ setView, faqRef }: HomeViewProps) {
               Gunakan kalkulator pengiriman kami untuk melihat rincian biaya yang transparan atau diskusikan barang khusus Anda sekarang juga.
             </p>
             <div className="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4">
-              <button
-                onClick={() => setView("calculator")}
-                className="w-full sm:w-auto px-6 py-3.5 bg-white text-[#003b73] hover:bg-blue-50 font-bold rounded-xl text-sm transition-all duration-500 ease-[cubic-bezier(0.25,0.8,0.25,1)] hover:scale-105 active:scale-95 cursor-pointer"
+              <Link
+                to="/quotation"
+                className="inline-block text-center w-full sm:w-auto px-6 py-3.5 bg-white text-[#003b73] hover:bg-blue-50 font-bold rounded-xl text-sm transition-all duration-500 ease-[cubic-bezier(0.25,0.8,0.25,1)] hover:scale-105 active:scale-95 cursor-pointer"
               >
                 Mulai Hitung Sekarang
-              </button>
+              </Link>
               <button
                 onClick={handleWhatsAppContact}
                 className="w-full sm:w-auto px-6 py-3.5 bg-emerald-500 hover:bg-emerald-600 text-white font-bold rounded-xl text-sm flex items-center justify-center gap-2 transition-all duration-500 ease-[cubic-bezier(0.25,0.8,0.25,1)] hover:scale-105 active:scale-95 cursor-pointer"

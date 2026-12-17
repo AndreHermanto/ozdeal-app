@@ -1,4 +1,4 @@
-import { useState, useRef } from "react";
+import { Route, Routes, useLocation } from "react-router";
 import { AnimatePresence, motion } from "motion/react";
 import { Analytics } from "@vercel/analytics/react";
 import Navbar from "./components/Navbar";
@@ -17,14 +17,7 @@ export default function App() {
 }
 
 function AppContent() {
-  const [view, setView] = useState<"home" | "calculator">("home");
-  const faqRef = useRef<HTMLDivElement>(null);
-
-  const scrollToFaq = () => {
-    if (faqRef.current) {
-      faqRef.current.scrollIntoView({ behavior: "smooth" });
-    }
-  };
+  const location = useLocation();
 
   return (
     <div className="min-h-screen bg-[#e4f4ff] flex flex-col relative overflow-x-hidden select-none">
@@ -34,32 +27,24 @@ function AppContent() {
       <div className="absolute bottom-[20%] left-[-100px] w-96 h-96 rounded-full bg-indigo-300/10 blur-3xl pointer-events-none" />
 
       {/* Header Navigation */}
-      <Navbar currentView={view} setView={setView} scrollToFaq={scrollToFaq} />
+      <Navbar />
 
       {/* Main Content Area with fluid slide transitions */}
       <main className="flex-grow relative z-10">
         <AnimatePresence mode="wait">
-          {view === "home" ? (
-            <motion.div
-              key="home"
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -15 }}
-              transition={{ duration: 0.5, ease: [0.25, 0.8, 0.25, 1] }}
-            >
-              <HomeView setView={setView} faqRef={faqRef} />
-            </motion.div>
-          ) : (
-            <motion.div
-              key="calculator"
-              initial={{ opacity: 0, y: 15 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -15 }}
-              transition={{ duration: 0.5, ease: [0.25, 0.8, 0.25, 1] }}
-            >
-              <PriceCalculator setView={setView} />
-            </motion.div>
-          )}
+          <motion.div
+            key={location.pathname}
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -15 }}
+            transition={{ duration: 0.5, ease: [0.25, 0.8, 0.25, 1] }}
+          >
+            <Routes location={location}>
+              <Route path="/" element={<HomeView />} />
+              <Route path="/quotation" element={<PriceCalculator />} />
+              <Route path="*" element={<HomeView />} />
+            </Routes>
+          </motion.div>
         </AnimatePresence>
       </main>
 

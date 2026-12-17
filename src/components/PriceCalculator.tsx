@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useLayoutEffect, useState, useRef, useEffect } from "react";
 import { 
   ArrowLeft, 
   ArrowRight, 
@@ -23,13 +23,11 @@ import { CalculatorState, CityRate, CalculationResult } from "../types";
 import { CITY_RATES, REGIONAL_FALLBACKS, calculateJastipRate, calculatePricing, formatCurrency, formatWeight, getWhatsAppLink } from "../utils";
 import { useCurrency } from "./CurrencyContext";
 
-interface PriceCalculatorProps {
-  setView: (view: "home" | "calculator") => void;
-}
-
 const REGION_OPTIONS = Object.keys(REGIONAL_FALLBACKS) as string[];
 
-export default function PriceCalculator({ setView }: PriceCalculatorProps) {
+export default function PriceCalculator() {
+  useLayoutEffect(() => window.scrollTo(0, 0), []);
+
   const { exchangeRate, isLoading: isExchangeLoading, isLive: isExchangeLive, lastUpdated: exchangeLastUpdated, refreshRate } = useCurrency();
   const jastipRate = calculateJastipRate(exchangeRate);
   const [step, setStep] = useState<number>(1);
