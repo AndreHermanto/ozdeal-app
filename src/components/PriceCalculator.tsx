@@ -26,7 +26,9 @@ import { useCurrency } from "./CurrencyContext";
 const REGION_OPTIONS = Object.keys(REGIONAL_FALLBACKS) as string[];
 
 export default function PriceCalculator() {
-  useLayoutEffect(() => window.scrollTo(0, 0), []);
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
 
   const { exchangeRate, isLoading: isExchangeLoading, isLive: isExchangeLive, lastUpdated: exchangeLastUpdated, refreshRate } = useCurrency();
   const jastipRate = calculateJastipRate(exchangeRate);
