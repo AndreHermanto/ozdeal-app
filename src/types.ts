@@ -22,9 +22,9 @@ export interface CalculationResult {
   volumeWeight: number;
   actualWeight: number;
   shippingCost: number;
-  additionalFee: number;
-  totalCostIdr: number;
+  additionalFee: number | null;
+  totalCostIdr: number | null;
   ratePerKg: number;
-  itemCostIdr: number;
-  conversionRate: number;
+  itemCostIdr: number | null;
+  conversionRate: number | null;
 }

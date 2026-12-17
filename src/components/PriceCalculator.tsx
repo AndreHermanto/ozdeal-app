@@ -16,7 +16,8 @@ import {
   RotateCcw,
   Sparkles,
   Link as LinkIcon,
-  RefreshCw
+  RefreshCw,
+  AlertCircle
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { CalculatorState, CityRate, CalculationResult } from "../types";
@@ -30,7 +31,7 @@ export default function PriceCalculator() {
     window.scrollTo(0, 0);
   }, []);
 
-  const { exchangeRate, isLoading: isExchangeLoading, isLive: isExchangeLive, lastUpdated: exchangeLastUpdated, refreshRate } = useCurrency();
+  const { exchangeRate, isLoading: isExchangeLoading, isLive: isExchangeLive, error: exchangeError, lastUpdated: exchangeLastUpdated, refreshRate } = useCurrency();
   const jastipRate = calculateJastipRate(exchangeRate);
   const [step, setStep] = useState<number>(1);
   const [formData, setFormData] = useState<CalculatorState>({
@@ -305,37 +306,52 @@ export default function PriceCalculator() {
                           id="input-price-aud"
                         />
                       </div>
-                      <div className="bg-blue-50/50 border border-blue-100 rounded-2xl p-4 mt-4 space-y-3">
+                      <div className={`border rounded-2xl p-4 mt-4 space-y-3 ${
+                        !isExchangeLoading && (exchangeError || jastipRate === null)
+                          ? "bg-red-50/70 border-red-200"
+                          : "bg-blue-50/50 border-blue-100"
+                      }`}>
                         <div className="flex items-start gap-2.5">
-                          <Info className="w-4 h-4 text-blue-500 mt-0.5 shrink-0" />
+                          {!isExchangeLoading && (exchangeError || jastipRate === null) ? (
+                            <AlertCircle className="w-4 h-4 text-red-600 mt-0.5 shrink-0" />
+                          ) : (
+                            <Info className="w-4 h-4 text-blue-500 mt-0.5 shrink-0" />
+                          )}
                           <div className="text-xs text-slate-600 flex-grow">
-                            <div className="flex items-center gap-1.5 flex-wrap">
-                              <span>Kurs JasTip OzDeal:</span>
-                              <strong className="text-[#003b73] font-mono">1 AUD = {formatCurrency(jastipRate)}</strong>
-                              {isExchangeLoading ? (
+                            {isExchangeLoading ? (
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                <span>Kurs JasTip OzDeal:</span>
                                 <span className="inline-flex items-center text-[10px] text-amber-600 bg-amber-50 px-1.5 py-0.5 rounded-full border border-amber-100 font-medium">
                                   <RefreshCw className="w-2.5 h-2.5 animate-spin mr-1" /> Mengambil...
                                 </span>
-                              ) : isExchangeLive ? (
-                                <span className="inline-flex items-center text-[10px] text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded-full border border-emerald-100 font-medium">
-                                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1 animate-pulse" /> Live
-                                </span>
-                              ) : (
-                                <span className="inline-flex items-center text-[10px] text-slate-500 bg-slate-50 px-1.5 py-0.5 rounded-full border border-slate-200 font-medium">
-                                  <span className="w-1.5 h-1.5 rounded-full bg-slate-400 mr-1" /> Offline Mode
-                                </span>
-                              )}
-                            </div>
-                            
-                            {exchangeLastUpdated && (
-                              <p className="text-[10px] text-slate-400 mt-0.5 font-light">
-                                Terakhir diperbarui hari ini pukul {exchangeLastUpdated}
+                              </div>
+                            ) : exchangeError || jastipRate === null ? (
+                              <p className="text-red-600 font-semibold">
+                                {exchangeError || "Kurs JasTip OzDeal saat ini tidak tersedia. Coba lagi nanti."}
                               </p>
-                            )}
+                            ) : (
+                              <>
+                                <div className="flex items-center gap-1.5 flex-wrap">
+                                  <span>Kurs JasTip OzDeal:</span>
+                                  <strong className="text-[#003b73] font-mono">1 AUD = {formatCurrency(jastipRate)}</strong>
+                                  {isExchangeLive && (
+                                    <span className="inline-flex items-center text-[10px] text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded-full border border-emerald-100 font-medium">
+                                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 mr-1 animate-pulse" /> Live
+                                    </span>
+                                  )}
+                                </div>
+                                
+                                {exchangeLastUpdated && (
+                                  <p className="text-[10px] text-slate-400 mt-0.5 font-light">
+                                    Terakhir diperbarui hari ini pukul {exchangeLastUpdated}
+                                  </p>
+                                )}
 
-                            <div className="mt-2 pt-2 border-t border-blue-100/50">
-                              Nilai dalam Rupiah: <strong className="text-[#003b73] text-sm font-bold">{formatCurrency(formData.priceAud * jastipRate)}</strong>
-                            </div>
+                                <div className="mt-2 pt-2 border-t border-blue-100/50">
+                                  Nilai dalam Rupiah: <strong className="text-[#003b73] text-sm font-bold">{formatCurrency(formData.priceAud * jastipRate)}</strong>
+                                </div>
+                              </>
+                            )}
                           </div>
                           
                           <button
@@ -343,7 +359,11 @@ export default function PriceCalculator() {
                             onClick={() => refreshRate()}
                             disabled={isExchangeLoading}
                             title="Perbarui Kurs"
-                            className="p-1.5 text-blue-600 hover:text-blue-800 hover:bg-blue-100/50 rounded-lg transition-colors cursor-pointer shrink-0 disabled:opacity-50"
+                            className={`p-1.5 rounded-lg transition-colors cursor-pointer shrink-0 disabled:opacity-50 ${
+                              !isExchangeLoading && (exchangeError || jastipRate === null)
+                                ? "text-red-600 hover:text-red-700 hover:bg-red-100/60"
+                                : "text-blue-600 hover:text-blue-800 hover:bg-blue-100/50"
+                            }`}
                           >
                             <RefreshCw className={`w-3.5 h-3.5 ${isExchangeLoading ? 'animate-spin' : ''}`} />
                           </button>
@@ -725,7 +745,14 @@ export default function PriceCalculator() {
                   </div>
                   <div>
                     <span className="text-slate-400 block font-mono uppercase text-[9px] font-bold">Nilai Barang:</span>
-                    <strong className="text-slate-700 font-medium">${formData.priceAud} AUD (~{formatCurrency(pricingResult.itemCostIdr)})</strong>
+                    <strong className="text-slate-700 font-medium">
+                      ${formData.priceAud} AUD{" "}
+                      {pricingResult.itemCostIdr !== null ? (
+                        `(~${formatCurrency(pricingResult.itemCostIdr)})`
+                      ) : (
+                        <span className="text-red-600 font-semibold">(Kurs tidak tersedia)</span>
+                      )}
+                    </strong>
                   </div>
                   <div>
                     <span className="text-slate-400 block font-mono uppercase text-[9px] font-bold">Metode Layanan:</span>
@@ -775,19 +802,33 @@ export default function PriceCalculator() {
                         ? "Handling Fee (Beli Mandiri):" 
                         : "Ongkos Barang (Termasuk Jasa):"}
                     </span>
-                    <span className="font-mono font-medium text-slate-700">{formatCurrency(pricingResult.additionalFee)}</span>
+                    {pricingResult.additionalFee !== null ? (
+                      <span className="font-mono font-medium text-slate-700">{formatCurrency(pricingResult.additionalFee)}</span>
+                    ) : (
+                      <span className="text-red-600 font-semibold">Kurs tidak tersedia</span>
+                    )}
                   </div>
 
                   <div className="h-px bg-slate-200/80 my-2" />
                   
                   <div className="flex justify-between items-center pt-1">
                     <span className="font-display font-extrabold text-sm text-[#003b73]">TOTAL ESTIMASI BIAYA:</span>
-                    <strong className="font-mono text-base sm:text-lg font-bold text-blue-600">
-                      {formatCurrency(pricingResult.totalCostIdr)}
-                    </strong>
+                    {pricingResult.totalCostIdr !== null ? (
+                      <strong className="font-mono text-base sm:text-lg font-bold text-blue-600">
+                        {formatCurrency(pricingResult.totalCostIdr)}
+                      </strong>
+                    ) : (
+                      <strong className="text-sm font-semibold text-red-600">
+                        Kurs JasTip OzDeal saat ini tidak tersedia. Coba lagi nanti.
+                      </strong>
+                    )}
                   </div>
                   <div className="text-[10px] text-right text-slate-500 font-normal">
-                    * Tersedia Asuransi Opsional sebesar 10% dari harga barang (~{formatCurrency(pricingResult.itemCostIdr * 0.1)})
+                    * Tersedia Asuransi Opsional sebesar 10% dari harga barang (
+                    {pricingResult.itemCostIdr !== null
+                      ? `~${formatCurrency(pricingResult.itemCostIdr * 0.1)}`
+                      : "kurs tidak tersedia"}
+                    )
                   </div>
                 </div>
 

@@ -41,8 +41,6 @@ export const REGIONAL_FALLBACKS: { [key: string]: number } = {
   "Maluku & Papua": 350000,
 };
 
-export const KURS_AUD_IDR = 12600;
-
 export function roundWeight(val: number): number {
   if (val <= 0) return 0;
   
@@ -59,7 +57,7 @@ export function roundWeight(val: number): number {
   return Math.max(rounded, 1); // Minimum charge weight is 1 kg
 }
 
-export function calculatePricing(state: CalculatorState, customExchangeRate?: number): CalculationResult {
+export function calculatePricing(state: CalculatorState, exchangeRate: number | null): CalculationResult {
   const { lengthCm, widthCm, heightCm, weightKg, priceAud, purchaseMethod, destinationCity, customCity } = state;
 
   // Calculate volume weight: (P * L * T) / 5000
@@ -83,12 +81,11 @@ export function calculatePricing(state: CalculatorState, customExchangeRate?: nu
   const shippingCost = chargeableWeight * ratePerKg;
 
   // Resolve current conversion rate (Kurs Jastip OzDeal: AUD->IDR * 1.06 rounded down to nearest 50)
-  const baseRate = customExchangeRate !== undefined ? customExchangeRate : KURS_AUD_IDR;
-  const jastipRate = calculateJastipRate(baseRate);
+  const jastipRate = calculateJastipRate(exchangeRate);
 
   // Additional fees
-  let additionalFee = 0;
-  const itemCostIdr = priceAud * jastipRate;
+  let additionalFee: number | null = 0;
+  const itemCostIdr = jastipRate !== null ? priceAud * jastipRate : null;
 
   if (purchaseMethod === "self") {
     additionalFee = 100000; // Handling Fee
@@ -96,7 +93,7 @@ export function calculatePricing(state: CalculatorState, customExchangeRate?: nu
     additionalFee = itemCostIdr; // Ongkos Barang = Nilai Barang dengan Kurs Jastip OzDeal
   }
 
-  const totalCostIdr = shippingCost + additionalFee;
+  const totalCostIdr = additionalFee !== null ? shippingCost + additionalFee : null;
 
   return {
     chargeableWeight,
@@ -111,7 +108,10 @@ export function calculatePricing(state: CalculatorState, customExchangeRate?: nu
   };
 }
 
-export function calculateJastipRate(exchangeRate: number): number {
+export function calculateJastipRate(exchangeRate: number | null): number | null {
+  if (exchangeRate === null || !Number.isFinite(exchangeRate) || exchangeRate <= 0) {
+    return null;
+  }
   const rawRate = Math.round(exchangeRate * 1.06 * 100) / 100;
   return Math.floor(rawRate / 50) * 50;
 }
@@ -134,6 +134,10 @@ export function generateWhatsAppMessage(state: CalculatorState, result: Calculat
   const feeLabel = state.purchaseMethod === "self" ? "Handling Fee" : "Ongkos Barang (Termasuk Jasa)";
   const cityText = state.destinationCity === "Lainnya" ? `Lainnya (${state.customCity})` : state.destinationCity;
 
+  const itemCostText = result.itemCostIdr !== null ? formatCurrency(result.itemCostIdr) : "Kurs tidak tersedia";
+  const additionalFeeText = result.additionalFee !== null ? formatCurrency(result.additionalFee) : "Kurs tidak tersedia";
+  const totalCostText = result.totalCostIdr !== null ? formatCurrency(result.totalCostIdr) : "Kurs tidak tersedia";
+
   const msg = `Halo OzDeal, saya ingin berkonsultasi mengenai jasa pengiriman barang dari Australia. 
 
 Berikut adalah rincian barang hasil kalkulasi website:
@@ -141,7 +145,7 @@ Berikut adalah rincian barang hasil kalkulasi website:
 📦 *Rincian Barang:*
 • Nama Barang: ${state.itemName}
 • Link Pembelian: ${state.itemUrl || "-"}
-• Nilai Barang (AUD): $${state.priceAud} AUD (~${formatCurrency(result.itemCostIdr)})
+• Nilai Barang (AUD): $${state.priceAud} AUD (~${itemCostText})
 • Berat Aktual: ${formatWeight(state.weightKg)}
 • Dimensi: ${state.lengthCm}x${state.widthCm}x${state.heightCm} cm
 • Berat Volume: ${formatWeight(result.volumeWeight)}
@@ -153,8 +157,8 @@ Berikut adalah rincian barang hasil kalkulasi website:
 
 💰 *Estimasi Biaya:*
 • Tarif Cargo (${formatCurrency(result.ratePerKg)}/Kg): ${formatCurrency(result.shippingCost)}
-• ${feeLabel}: ${formatCurrency(result.additionalFee)}
-• *TOTAL ESTIMASI:* ${formatCurrency(result.totalCostIdr)}
+• ${feeLabel}: ${additionalFeeText}
+• *TOTAL ESTIMASI:* ${totalCostText}
 
 ------------------------------------------
 Mohon dibantu info ketersediaan slot pengiriman terdekat dan langkah selanjutnya. Terima kasih!`;

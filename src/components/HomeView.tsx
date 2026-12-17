@@ -14,7 +14,8 @@ import {
   HelpCircle,
   Search,
   MapPin,
-  RefreshCw
+  RefreshCw,
+  AlertCircle
 } from "lucide-react";
 import { motion, AnimatePresence } from "motion/react";
 import { CITY_RATES, calculateJastipRate, formatCurrency } from "../utils";
@@ -77,7 +78,7 @@ export default function HomeView() {
     }
   }, [location]);
 
-  const { exchangeRate, isLoading: isExchangeLoading, refreshRate } = useCurrency();
+  const { exchangeRate, isLoading: isExchangeLoading, error: exchangeError, refreshRate } = useCurrency();
   const jastipRate = calculateJastipRate(exchangeRate);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
   const [citySearch, setCitySearch] = useState("");
@@ -147,18 +148,36 @@ export default function HomeView() {
             </div>
 
             <div className="w-full pt-3 border-t border-blue-200/60 flex items-center justify-center gap-2 flex-wrap">
-              <p className="text-sm sm:text-base text-slate-700 font-medium">
-                Kurs JasTip OzDeal saat ini{" "}
-                <strong className="text-[#003b73] text-base sm:text-lg font-bold font-mono">
-                  {isExchangeLoading ? "Memuat..." : formatCurrency(jastipRate)}
-                </strong>
-              </p>
+              {isExchangeLoading ? (
+                <p className="text-sm sm:text-base text-slate-700 font-medium">
+                  Kurs JasTip OzDeal saat ini{" "}
+                  <strong className="text-[#003b73] text-base sm:text-lg font-bold font-mono">
+                    Memuat...
+                  </strong>
+                </p>
+              ) : exchangeError || jastipRate === null ? (
+                <p className="text-sm sm:text-base text-red-600 font-semibold flex items-center justify-center gap-1.5">
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>{exchangeError || "Kurs JasTip OzDeal saat ini tidak tersedia. Coba lagi nanti."}</span>
+                </p>
+              ) : (
+                <p className="text-sm sm:text-base text-slate-700 font-medium">
+                  Kurs JasTip OzDeal saat ini{" "}
+                  <strong className="text-[#003b73] text-base sm:text-lg font-bold font-mono">
+                    {formatCurrency(jastipRate)}
+                  </strong>
+                </p>
+              )}
               <button
                 type="button"
                 onClick={() => refreshRate()}
                 disabled={isExchangeLoading}
                 title="Perbarui Kurs"
-                className="p-1 text-blue-600 hover:text-blue-800 hover:bg-blue-100/60 rounded-lg transition-colors cursor-pointer disabled:opacity-50"
+                className={`p-1 rounded-lg transition-colors cursor-pointer disabled:opacity-50 ${
+                  !isExchangeLoading && (exchangeError || jastipRate === null)
+                    ? "text-red-600 hover:text-red-700 hover:bg-red-100/60"
+                    : "text-blue-600 hover:text-blue-800 hover:bg-blue-100/60"
+                }`}
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${isExchangeLoading ? "animate-spin" : ""}`} />
               </button>
